@@ -1,0 +1,36 @@
+name: Mac installer test
+on:
+  push:
+    branches: [mac-installer-test]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 문법 검사
+        run: |
+          bash -n tools/mac_install.command
+          sed -n "/<<'JS'/,/^JS$/p" tools/mac_install.command | sed '1d;$d' > /tmp/guide.js
+          osacompile -l JavaScript -o /tmp/guide.scpt /tmp/guide.js && echo "JXA 컴파일 OK"
+      - name: 큰 글씨 창 코드 실행 검사 (창은 띄우지 않음)
+        env: { FE_TEST: "1" }
+        run: |
+          mkdir -p ~/Downloads/FingerError
+          for m in msg input install phone; do echo "== $m"; osascript -l JavaScript /tmp/guide.js $m "가|나||다"; echo "exit=$?"; done
+          cat ~/Downloads/FingerError/appleid.txt; echo
+      - name: 설치 파일 전체 실행 (검사 모드)
+        env: { FE_TEST: "1" }
+        run: |
+          cp tools/mac_install.command /tmp/run.command && chmod +x /tmp/run.command
+          time bash /tmp/run.command 2>&1 | tee /tmp/log.txt
+          echo "---- 결과 확인"
+          ls -la ~/Downloads/FingerError
+          test -s ~/Downloads/FingerError/FingerError.ipa && echo "IPA 받음 OK"
+          test -d /Applications/Sideloadly.app && echo "Sideloadly 설치 OK"
+          ls "/Applications/Sideloadly.app/Contents/MacOS" || true
+          ls ~/Desktop | grep 핑거에러 && echo "바탕화면 7일 연장 파일 OK"
+          pgrep -fl -i sideloadly || echo "Sideloadly 실행 안 됨"
+          test -s ~/Downloads/FingerError/FingerError.ipa
+          test -d /Applications/Sideloadly.app
