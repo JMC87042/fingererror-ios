@@ -73,3 +73,14 @@ jobs:
           name: 핑거에러 iOS 최신 버전
           files: FingerError.ipa
           make_latest: true
+
+      # main 이 아닌 브랜치: 시험용 릴리스에 올림 (고정 링크 latest 는 그대로)
+      - uses: softprops/action-gh-release@v2
+        if: github.ref != 'refs/heads/main'
+        with:
+          tag_name: test-${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: 시험판 (${{ github.ref_name }})
+          prerelease: true
+          make_latest: false
+          files: FingerError.ipa
