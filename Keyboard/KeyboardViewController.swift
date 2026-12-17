@@ -61,6 +61,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // 시스템 기본 높이로 먼저 떴다가 우리 높이로 바뀌며 화면이 튀지 않게, 처음부터 제약 높이로 뜨게 함
+        (view as? UIInputView)?.allowsSelfSizing = true
         kv.translatesAutoresizingMaskIntoConstraints = false
         kv.learner = learner
         kv.delegate = self
@@ -78,7 +80,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let h = kv.heightAnchor.constraint(equalToConstant: 236)
         h.priority = UILayoutPriority(999)
         kbHeight = h
-        let bh = bar.heightAnchor.constraint(equalToConstant: SuggestBar.height)
+        // 예측 줄은 처음부터 설정대로 (보였다가 숨으면 키보드 높이가 줄면서 화면이 튐)
+        let predictOn = ThemeStore.bool("fe.predict")
+        bar.isHidden = !predictOn
+        let bh = bar.heightAnchor.constraint(equalToConstant: predictOn ? SuggestBar.height : 0)
         barHeight = bh
         kv.onReport = { [weak self] in self?.showReport() }
         NSLayoutConstraint.activate([
@@ -151,8 +156,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let secure = textDocumentProxy.isSecureTextEntry ?? false
         let kt = textDocumentProxy.keyboardType ?? .default
         noPredict = !ThemeStore.bool("fe.predict") || secure || [.emailAddress, .URL, .webSearch, .numberPad, .phonePad, .decimalPad, .asciiCapableNumberPad, .numbersAndPunctuation].contains(kt)
-        bar.isHidden = noPredict
-        barHeight?.constant = noPredict ? 0 : SuggestBar.height
+        // 바뀔 때만 건드림 (글자마다 높이를 다시 정하지 않게)
+        let h: CGFloat = noPredict ? 0 : SuggestBar.height
+        if bar.isHidden != noPredict { bar.isHidden = noPredict }
+        if barHeight?.constant != h { barHeight?.constant = h }
     }
 
     // MARK: - 키보드 안 리포트 (아이폰은 키보드 기록을 앱이 못 읽을 수 있어서 키보드에서 바로 보여줌)

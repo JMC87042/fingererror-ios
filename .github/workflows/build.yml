@@ -65,7 +65,9 @@ jobs:
           path: FingerError.ipa
 
       # 폰·PC에서 바로 받을 수 있는 고정 링크
+      # 폰에서 받는 고정 링크는 main 에 올렸을 때만 바뀜
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: latest
           name: 핑거에러 iOS 최신 버전

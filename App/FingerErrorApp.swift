@@ -102,8 +102,8 @@ struct ContentView: View {
                     TextField("핑거에러로 쳐보세요", text: $text, axis: .vertical)
                         .lineLimit(3...8)
                 }
-                Section("학습 방식") {
-                    Text("틀린 글자를 ⌫로 지우고 바로 다시 치면 그 실수를 배워요. 같은 실수가 쌓이면 자동으로 바꿔줘요. 기록은 이 폰 안에만 저장돼요.")
+                Section {
+                    Text("기록은 이 폰 안에만 저장돼요.")
                         .font(.footnote)
                 }
             }

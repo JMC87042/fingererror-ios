@@ -56,12 +56,13 @@ struct ReportView: View {
     private var form: some View {
         Form {
             if r == nil {
-                Section {
-                    Text("첫 리포트를 기다리는 중이에요").font(.custom(ThemeFont.name, size: 18))
-                    Text(inKeyboard
-                         ? "핑거에러가 오타를 100개 고칠 때마다 리포트가 여기에 올라와요." + (progress.isEmpty ? "" : "\n지금: \(progress)")
-                         : "핑거에러가 오타를 100개 고칠 때마다 리포트가 올라와요.\n아이폰은 키보드에서 스페이스바 오른쪽 팻핑이를 꾹 누른 뒤 위쪽 📊를 누르면 리포트를 볼 수 있어요.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                // 앱 화면에선 기다리는 안내 없이 아래 메뉴만 (리포트가 오면 키보드에서 팻핑이가 알려줌)
+                if inKeyboard {
+                    Section {
+                        Text("첫 리포트를 기다리는 중이에요").font(.custom(ThemeFont.name, size: 18))
+                        Text("핑거에러가 오타를 100개 고칠 때마다 리포트가 여기에 올라와요." + (progress.isEmpty ? "" : "\n지금: \(progress)"))
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             } else {
                 // 리포트 이름 줄 (카드 밖, 초록 글씨) → 한글/영어 전환 카드 (안드로이드·텀블벅 이미지와 같은 모양)
